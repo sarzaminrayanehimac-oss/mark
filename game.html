@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مارک — بازی</title><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>مارک — بازی</title><script>window.APP_VERSION='1.0.3'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 
 <style>
@@ -159,6 +159,10 @@ button,select{font-family:inherit}
 .ovl{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}.card2{background:#17101f;border:2px solid var(--gold);border-radius:20px;padding:20px 26px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-size:17px;animation:slide .25s ease-out}
 .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(320px,90vw)}.avb{font-size:26px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid transparent}.avb.on{border-color:#ffe9a8;background:rgba(255,233,168,.18)}
 #app .av{font-size:18px}
+
+.upd{font-size:12px;color:#b6aebf;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:30px;margin-top:6px}
+.ubar{width:190px;height:5px;background:#ffffff22;border-radius:3px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#9a783a,#ffe9a8);transition:width .3s}
+.upd.ok,.upd.ready{color:#7be39a}.upd.new{color:#ffe9a8}.upd button{margin-top:2px;padding:6px 16px;border-radius:999px;border:1.5px solid #ffe9a8;background:rgba(255,233,168,.15);color:#ffe9a8;font:700 12px Vazirmatn,sans-serif}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="S0" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1C16 7 22 10 22 15A5 5 0 0 1 13 17.5C13.5 20 14.5 21.5 16 23H8C9.5 21.5 10.5 20 11 17.5A5 5 0 0 1 2 15C2 10 8 7 12 1Z"/></symbol>
 <symbol id="S1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22C5 16 1.5 12 1.5 8A5.3 5.3 0 0 1 12 5.5A5.3 5.3 0 0 1 22.5 8C22.5 12 19 16 12 22Z"/></symbol>
@@ -192,7 +196,8 @@ function fireworks(ms,big){if(RM)return;let c=document.getElementById('fx');if(!
  loop()}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),bll=v=>{const s=E.bidLabel(v);return s==='D'?s:fa(s)},pts=E.pts,nx=p=>(p+1)%4,tm=p=>p%2;
 let G=null,S=null,T=null,sel=null,dsel=[],bsel={v:null,s:null};
-const VERSION='1.0.2';
+const VERSION='1.0.3';
+const IDLE={warn:45000,max:60000};
 const AVS=['🦁','🐯','🦊','🐺','🦅','🐻','🐼','🦉','🐸','🐙','🐲','🦄'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false},LB={ws:null,ok:false,users:[],room:null,inv:null,wait:'',msg:'',err:'',UI:'',seats:[null,null,null,null],sk:''},PL=null;
@@ -217,20 +222,23 @@ function onSrv(m){
  else if(m.t==='declined'){LB.wait='';LB.msg=esc(m.from)+' دعوت را رد کرد';showOnline()}
  else if(m.t==='busy'||m.t==='full'){LB.wait='';LB.msg=m.t==='busy'?'نمی‌شود دعوتش کرد (در بازی است)':'اتاق پر است';showOnline()}
  else if(m.t==='room'){LB.wait='';const was=LB.room;LB.room=m.room;
-  if(!m.room){if(NET.open){serverLost()}else if(was){LB.msg='اتاق بسته شد';showOnline()}return}
+  if(!m.room){if(NET.role==='host'&&NET.open){hostAlone()}else if(NET.open){serverLost()}else if(was){LB.msg='اتاق بسته شد';showOnline()}return}
   if(m.room.started&&m.room.host!==uid&&!NET.open)beginGuest(m.room);
   else if(NET.role==='host'&&NET.open)hostMembers(m.room);else showOnline()}
  else if(m.t==='msg')onNet(m.d,m.from)}
-function beginGuest(room){NET={role:'guest',remote:null,hostId:room.host,open:true,sent:{},res:false};LB.UI='game';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">مارک</div><div class="sub">بازی در حال شروع است...</div></div>'}
-function serverLost(){if(NET.role==='guest'){NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false};LB.UI='';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">پایان</div><div class="sub">ارتباط با بازی قطع شد<br>(میزبان خارج شد یا اینترنت قطع شد)</div><button class="cta" onclick="location.reload()">بازگشت به منو</button></div>'}else if(NET.role==='host'){NET.remote=null;NET.open=false;if(S){S.msg='ارتباط آنلاین قطع شد؛ کامپیوتر جای دوستان نشست';step()}}}
-function hostMembers(room){if(!NET.remote)return;let ch=false;for(const k of Object.keys(NET.remote))if(!room.members.some(m=>m.id===NET.remote[k])){delete NET.remote[k];if(PL)PL[k]=null;ch=true}if(ch&&S){S.pl=PL;S.msg='یکی از بازیکن‌ها خارج شد؛ کامپیوتر جایش را گرفت';step()}}
+function beginGuest(room){LB.ret=false;try{localStorage.setItem('mark_inroom','1')}catch(e){}NET={role:'guest',remote:null,hostId:room.host,open:true,sent:{},res:false};LB.UI='game';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">مارک</div><div class="sub">بازی در حال شروع است...</div></div>'}
+function serverLost(){try{localStorage.removeItem('mark_inroom')}catch(e){}if(NET.role==='guest'){NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false};LB.UI='';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">پایان</div><div class="sub">ارتباط با بازی قطع شد<br>(میزبان خارج شد یا اینترنت قطع شد)</div><button class="cta" onclick="location.reload()">بازگشت به منو</button></div>'}else if(NET.role==='host'){NET.remote=null;NET.open=false;if(S){S.msg='ارتباط آنلاین قطع شد؛ کامپیوتر جای دوستان نشست';step()}}}
+function hostAlone(){NET.remote=null;NET.open=false;NET.role='';clearTimeout(NET.w1);clearTimeout(NET.w2);PL=PL?[PL[0],null,null,null]:null;if(S){S.pl=PL;S.away='';S.warn=null;S.msg='دوستان خارج شدند؛ بازی با کامپیوتر ادامه دارد';step()}}
+function hostMembers(room){if(!NET.remote)return;NET.sent={};let ch=false;const aw=[];for(const k of Object.keys(NET.remote)){const mm=room.members.find(x=>x.id===NET.remote[k]);if(mm&&mm.away)aw.push(mm.name)}if(S){S.away=aw.length?esc(aw.join('، '))+' قطع شد؛ تا یک دقیقه منتظر برگشتنش می‌مانیم':''}for(const k of Object.keys(NET.remote))if(!room.members.some(m=>m.id===NET.remote[k])){delete NET.remote[k];if(PL)PL[k]=null;ch=true}if(ch&&S){S.pl=PL;S.msg='یکی از بازیکن‌ها خارج شد؛ کامپیوتر جایش را گرفت';step()}else render()}
+function idleArm(){clearTimeout(NET.w1);clearTimeout(NET.w2);if(S)S.warn=null;if(NET.role!=='host'||!NET.open||!G||!S||S.res||S.hold||!['bid','discard','play'].includes(G.phase))return;const k=G.phase==='discard'?G.decl:G.turn;if(!isRem(k))return;
+ NET.w1=setTimeout(()=>{if(S&&G){S.warn={k,sec:Math.max(1,Math.round((IDLE.max-IDLE.warn)/1000))};render()}},IDLE.warn);NET.w2=setTimeout(()=>{if(S&&G&&isRem(G.phase==='discard'?G.decl:G.turn)){S.warn=null;aiMove()}},IDLE.max)}
 function viewFor(k){const r=s=>(s==null||s<0)?s:(s-k+4)%4,sw=k%2,T2=a=>sw?[a[1],a[0]]:[a[0],a[1]],playing=G.phase==='play'||G.phase==='done';
  const g={phase:G.phase,turn:r(G.turn),decl:r(G.decl),trump:G.trump,bid:G.bid?{val:G.bid.val,suit:G.bid.suit,seat:r(G.bid.seat)}:null,hands:[0,1,2,3].map(v=>{const h=G.hands[(v+k)%4];return v===0?h:h.length}),
   trick:G.trick.map(x=>({seat:r(x.seat),c:x.c})),tricks:G.tricks,won:T2(G.won),act:[0,1].map(vt=>r(G.act[(vt+sw)%2])),canPass:G.canPass,deleg:G.deleg,dp:playing?G.disc.reduce((a,c)=>a+pts(c),0)+5:0,disc:(G.decl>=0&&G.decl%2===k%2)?G.disc:[]};
- const s={names:T2(S.names),tot:T2(S.tot),tc:T2(S.tc),dealer:r(S.dealer),calls:[0,1,2,3].map(v=>S.calls[(v+k)%4]||''),fx:S.fx==null?null:r(S.fx),cut:S.cut==null?null:r(S.cut),lc:S.lc==null?-1:r(S.lc),pop:T2(S.pop||[0,0]),col:S.col,deal:S.deal,msg:S.msg,res:S.res,over:S.over,wn:S.wn==null?null:(sw?1-S.wn:S.wn),pl:[0,1,2,3].map(v=>PL?PL[(v+k)%4]:null),hold:S.hold?{winner:r(S.hold.winner),trick:S.hold.trick.map(x=>({seat:r(x.seat),c:x.c}))}:null};
+ const s={names:T2(S.names),tot:T2(S.tot),tc:T2(S.tc),dealer:r(S.dealer),calls:[0,1,2,3].map(v=>S.calls[(v+k)%4]||''),fx:S.fx==null?null:r(S.fx),cut:S.cut==null?null:r(S.cut),lc:S.lc==null?-1:r(S.lc),pop:T2(S.pop||[0,0]),col:S.col,deal:S.deal,msg:S.msg,res:S.res,over:S.over,wn:S.wn==null?null:(sw?1-S.wn:S.wn),warn:(S.warn&&S.warn.k===k)?S.warn.sec:0,pl:[0,1,2,3].map(v=>PL?PL[(v+k)%4]:null),hold:S.hold?{winner:r(S.hold.winner),trick:S.hold.trick.map(x=>({seat:r(x.seat),c:x.c}))}:null};
  return{G:g,S:s}}
 function pushView(){if(NET.role!=='host'||!NET.open||!NET.remote||!G||!S)return;for(const k in NET.remote){const o=viewFor(+k),v=JSON.stringify(o);if(NET.sent[k]===v)continue;NET.sent[k]=v;wsSend({t:'fwd',to:NET.remote[k],d:{t:'view',v:o}})}}
-function guestFx(prev){if(!prev)return;if(G.trick.length>prev.trick.length)SND.fx(S.cut!=null?'cut':'card');if(S.res&&!NET.res){SND.fx(S.wn===0?'win':'lose');if(S.wn===0||S.over)setTimeout(()=>fireworks(S.over?5200:2300,S.over),350)}NET.res=!!S.res;if(G.phase==='bid'&&prev.phase!=='bid')SND.fx('deal')}
+function guestFx(prev){if(S.warn&&!NET.warned){NET.warned=true;if(navigator.vibrate)navigator.vibrate([300,100,300]);SND.fx('bad')}if(!S.warn)NET.warned=false;if(!prev)return;if(G.trick.length>prev.trick.length)SND.fx(S.cut!=null?'cut':'card');if(S.res&&!NET.res){SND.fx(S.wn===0?'win':'lose');if(S.wn===0||S.over)setTimeout(()=>fireworks(S.over?5200:2300,S.over),350)}NET.res=!!S.res;if(G.phase==='bid'&&prev.phase!=='bid')SND.fx('deal')}
 function onNet(m,from){
  if(NET.role==='guest'&&m.t==='view'&&from===NET.hostId){const g=m.v.G,prev=G,menu=S&&S.menu;G=Object.assign({},g,{hands:g.hands.map((h,i)=>i===0?h:Array.from({length:h},()=>({s:0,r:2})))});S=m.v.S;S.menu=menu;S.ask=0;LB.UI='game';
   if(!prev||prev.hands[0].length!==G.hands[0].length||prev.phase!==G.phase){sel=null;dsel=[];bsel={v:null,s:null}}guestFx(prev);render();return}
@@ -288,7 +296,7 @@ function say(p,a){S.lc=p;S.calls[p]=a.t==='raise'?bt(a.val,a.suit):a.t==='pass'?
 function bid(p,a){if(NET.role==='guest'){send({t:'bid',a});return}SND.fx('tick');say(p,a);E.bidAct(G,a);bsel={v:null,s:null};step()}
 function play(p,c){if(NET.role==='guest'){send({t:'play',c});return}const b=G.tricks,tr=G.trick,cut=tr.length>0&&c.s===G.trump&&tr[0].c.s!==G.trump;E.play(G,p,c);S.fx=p;if(cut){S.cut=p;SND.fx('cut');setTimeout(()=>{S.cut=null;render()},1300)}else SND.fx('card');if(G.tricks>b){S.hold=G.last;S.tc[tm(G.last.winner)]++;const w=tm(G.last.winner);setTimeout(()=>SND.fx(w===0?'win':'lose'),cut?700:280)}step()}
 let ts=Date.now();
-function step(){ts=Date.now();save();render();clearTimeout(T);
+function step(){ts=Date.now();save();idleArm();render();clearTimeout(T);
  if(S.res)return;
  if(S.hold){T=setTimeout(()=>{S.col=1;render();T=setTimeout(()=>{S.hold=null;S.col=0;step()},380)},780);return}
  if(G.phase==='redeal'){S.msg='همه رد شدند؛ ورق دوباره پخش می‌شود';S.dealer=nx(S.dealer);render();T=setTimeout(newDeal,1600);return}
@@ -327,6 +335,8 @@ function modal(){
  if(G.phase==='discard'&&G.decl===0)return `<div class="modal low"><div class="sm">حاکم شدید! ۴ کارت برای کنار گذاشتن انتخاب کنید (${fa(dsel.length)}/۴)</div><button id="dgo" ${dsel.length===4?'':'disabled'} onclick="doDisc()">تأیید</button></div>`;
  return ''}
 function wmText(mine){
+ if(S.away&&NET.role==='host')return S.away;
+ if(S.warn)return 'نوبت توست!<small>اگر تا '+fa(S.warn)+' ثانیه دیگر بازی نکنی، کامپیوتر به جای تو بازی می‌کند</small>';
  if(G.phase==='bid'){const sil=G.act[0]!==0&&!(G.deleg&&G.turn===0);return 'نوبت مزایده: '+(G.turn===0?'شما':nm(G.turn))+(G.deleg&&G.turn!==0?' (یارش پاس داد)':'')+(sil&&G.turn!==0?'<small>شما فقط وقتی یارتان پاس بدهد حرف می‌زنید</small>':'')}
  return mine?(sel!=null?'دوباره لمس کنید تا بازی شود':'نوبت شماست!'):'MARK · مارک'}
 function set(id,h){const e=document.getElementById(id);if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -346,7 +356,7 @@ function doDisc(){const hs=sortH(G.hands[0]),cs=dsel.map(i=>hs[i]);dsel=[];if(NE
 /* ---- online screens ---- */
 const avt=(a,sz)=>`<span class="avt"${sz?` style="font-size:${sz}px;width:${sz*1.6}px;height:${sz*1.6}px"`:''}>${a||'🙂'}</span>`;
 function openLobby(){if(!ME.name){profEdit();return}LB.UI='lobby';LB.msg='';wsConnect();showOnline()}
-function showOnline(){if(LB.UI!=='lobby')return;const inv=LB.inv?`<div class="ovl"><div class="card2">${avt(LB.inv.av,34)}<div><b>${esc(LB.inv.name)}</b><br>تو را به بازی دعوت کرد</div><div class="two"><button class="cta" id="acc" onclick="answerInv(1)">قبول</button><button class="ghost" onclick="answerInv(0)">رد</button></div></div></div>`:'';A$().innerHTML=(LB.room?roomHTML():lobbyHTML())+inv}
+function showOnline(){if(LB.UI!=='lobby')return;if(LB.ret){A$().innerHTML='<div class="splash2"><div class="sub">در حال بازگشت به بازی...</div></div>';return}const inv=LB.inv?`<div class="ovl"><div class="card2">${avt(LB.inv.av,34)}<div><b>${esc(LB.inv.name)}</b><br>تو را به بازی دعوت کرد</div><div class="two"><button class="cta" id="acc" onclick="answerInv(1)">قبول</button><button class="ghost" onclick="answerInv(0)">رد</button></div></div></div>`:'';A$().innerHTML=(LB.room?roomHTML():lobbyHTML())+inv}
 function userRows(free){const l=LB.users.filter(u=>!free||!u.room);return l.length?l.map(u=>`<button class="usr" onclick="inviteTo('${esc(u.id)}','${esc(u.name)}')">${avt(u.av)}<span class="un">${esc(u.name)}</span><span class="us${u.room?' bz':''}">${u.room?'در بازی':'آنلاین · دعوت'}</span></button>`).join(''):'<div class="sub">هنوز کسی آنلاین نیست.<br>آدرس همین صفحه را برای دوستانت بفرست تا وارد شوند.</div>'}
 function statusLine(){return`<div class="sub st">${LB.ok?'متصل · '+fa(LB.users.length+1)+' نفر آنلاین':(LB.err||'در حال اتصال...')}</div>${LB.msg?`<div class="sub">${LB.msg}</div>`:''}${LB.wait?`<div class="sub">منتظر پاسخ ${esc(LB.wait)}...</div>`:''}`}
 function lobbyHTML(){return`<div class="splash2 lob"><button class="me" onclick="profEdit()">${avt(ME.av,26)}<b>${esc(ME.name)}</b><small>ویرایش</small></button>${statusLine()}<div class="ulist">${userRows(false)}</div><button class="ghost" onclick="srvAddr()">آدرس سرور</button><button class="ghost" onclick="leaveOnline()">‹ بازگشت</button></div>`}
@@ -369,17 +379,17 @@ function profEdit(){LB.UI='prof';A$().innerHTML=`<div class="splash2"><div class
 function pickAv(a){ME.av=a;document.querySelectorAll('.avb').forEach(b=>b.classList.toggle('on',b.textContent===a))}
 function profSave(){const n=document.getElementById('pn').value.trim().slice(0,14);ME.name=n||'بازیکن';saveProf();if(LB.ok)wsSend({t:'hello',id:uid,name:ME.name,av:ME.av});openLobby()}
 function srvAddr(){let v='';try{v=localStorage.getItem('mark_server')||''}catch(e){}const n=prompt('آدرس سرور بازی (مثلاً 192.168.1.5:8080). برای پیش‌فرض خالی بگذار',v);if(n!=null){try{localStorage.setItem('mark_server',n.trim())}catch(e){}try{LB.ws&&LB.ws.close()}catch(e){}LB.ws=null;LB.err='';wsConnect();showOnline()}}
-function leaveOnline(){wsSend({t:'leave'});setTimeout(()=>location.reload(),150)}
+function leaveOnline(){try{localStorage.removeItem('mark_inroom')}catch(e){}wsSend({t:'leave'});setTimeout(()=>location.reload(),150)}
 function editNames(){let nm0=['ما','حریف'];try{const t=JSON.parse(localStorage.getItem('mark_tnames'));if(t&&t.length==2)nm0=t}catch(e){}const a=prompt('اسم تیم شما و یارتان',nm0[0]);if(a==null)return;const b=prompt('اسم تیم حریف',nm0[1]);if(b==null)return;try{localStorage.setItem('mark_tnames',JSON.stringify([(a.trim()||'ما').slice(0,12),(b.trim()||'حریف').slice(0,12)]))}catch(e){}}
 
 function menu(){clearTimeout(T);let sv=null;try{sv=JSON.parse(localStorage.getItem('mark_save3'))}catch(e){}const can=sv&&sv.G&&sv.S&&!sv.S.over;
  A$().innerHTML=`<div class="splash2"><div class="fan3">${['KH','AS','QD','JC'].map((c,i)=>`<img src="cards/${c}.webp" alt="" style="--a:${-27+i*18}deg">`).join('')}</div><div class="logo">مارک</div><div class="sub">بازی سنتی دزفول</div>
  <button class="cta" id="ng" onclick="startGame()">بازی با کامپیوتر</button><button class="cta2" id="onl" onclick="openLobby()">بازی آنلاین</button>${can?'<button class="ghost" onclick="resume()">ادامه‌ی بازی قبلی</button>':''}
- <div class="lk"><a onclick="editNames()">اسم تیم‌ها</a><span>·</span><a href="index.html">منوی اصلی</a></div><div class="ver">نسخه ${VERSION}</div></div>`}
+ <div class="lk"><a onclick="editNames()">اسم تیم‌ها</a><span>·</span><a href="index.html">منوی اصلی</a></div><div id="gupd" class="upd"></div><div class="ver">نسخه ${VERSION}</div></div>`;try{updBind(document.getElementById('gupd'))}catch(e){}}
 function resume(){try{const o=JSON.parse(localStorage.getItem('mark_save3'));G=o.G;S=o.S;S.names=S.names||['ما','حریف'];step()}catch(e){menu()}}
 setInterval(()=>{try{if(!G||!S||S.res||S.ask)return;if(NET.role==='guest')return;const hu=G.phase==='discard'?(G.decl===0||isRem(G.decl)):(G.turn===0||isRem(G.turn));if(!hu&&G.phase!=='redeal'&&Date.now()-ts>6000)step()}catch(e){}},3000);
 addEventListener('error',()=>{if(document.getElementById('errbar'))return;const d=document.createElement('div');d.id='errbar';d.innerHTML='مشکلی پیش آمد. <button onclick="try{localStorage.removeItem(\'mark_save3\')}catch(e){}location.reload()">شروع دوباره</button>';document.body.appendChild(d)});
 ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(r=>'SHDC'.split('').forEach(u=>{new Image().src='cards/'+r+u+'.webp'}));
-menu();
+try{if(localStorage.getItem('mark_inroom')&&ME.name){LB.UI='lobby';LB.ret=true;wsConnect();showOnline();setTimeout(()=>{if(LB.ret&&!NET.open){LB.ret=false;LB.UI='';try{localStorage.removeItem('mark_inroom')}catch(e){}menu()}},7000)}else menu()}catch(e){menu()}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>

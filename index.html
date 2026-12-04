@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مارک</title><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>مارک</title><script>window.APP_VERSION='1.0.3'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مارک">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -24,6 +24,10 @@ h1{margin:0;font:400 72px/1 "Lalezar","Vazirmatn",sans-serif;background:linear-g
 #inst{margin-top:2px;font:600 13px Vazirmatn,sans-serif;padding:7px 16px;border-radius:999px;border:1.5px solid rgba(220,189,120,.6);background:none;color:#e6c984}
 small{position:absolute;bottom:12px;font-size:10.5px;color:#8d8697;text-align:center;line-height:1.7}
 a:focus-visible,button:focus-visible{outline:3px solid #dcbd78;outline-offset:3px}
+
+.upd{font-size:12px;color:#b6aebf;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:30px;margin-top:6px}
+.ubar{width:190px;height:5px;background:#ffffff22;border-radius:3px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#9a783a,#ffe9a8);transition:width .3s}
+.upd.ok,.upd.ready{color:#7be39a}.upd.new{color:#ffe9a8}.upd button{margin-top:2px;padding:6px 16px;border-radius:999px;border:1.5px solid #ffe9a8;background:rgba(255,233,168,.15);color:#ffe9a8;font:700 12px Vazirmatn,sans-serif}
 </style></head><body>
 <div class="bg" aria-hidden="true"><i style="top:6%;right:8%;transform:rotate(14deg)">♠</i><i style="top:20%;left:6%;transform:rotate(-12deg)">♥</i><i style="bottom:24%;right:10%;transform:rotate(-18deg)">♦</i><i style="bottom:10%;left:12%;transform:rotate(10deg)">♣</i></div>
 <div class="wm" aria-hidden="true">محمد</div>
@@ -33,15 +37,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #dcbd78;outline-offset:3p
 <a class="btn p" href="game.html"><b>♠</b> شروع بازی</a>
 <a class="btn s" href="counter.html">امتیازشمار</a>
 <button id="inst" hidden>نصب برنامه روی گوشی</button>
-<div id="off"></div>
-<small>ساخته شده توسط محمد · نسخه ۱.۰.۲<br>ورق‌ها: Vector Playing Cards (Public Domain)</small>
+<div id="upd" class="upd"></div><div id="off"></div>
+<small>ساخته شده توسط محمد · نسخه ۱.۰.۳<br>ورق‌ها: Vector Playing Cards (Public Domain)</small>
 </main>
 <script>
+try{updBind(document.getElementById('upd'))}catch(e){}
 var TOTAL=65,el=document.getElementById('off'),dp=null,st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
 document.getElementById('inst').onclick=function(){if(dp){dp.prompt();dp=null;this.hidden=true}};
 function say(t,ok){el.textContent=t;el.style.color=ok?'#7be39a':'#b6aebf'}
-function chk(){caches.keys().then(function(k){var n=k.filter(function(x){return x.indexOf('mark-v102')===0});if(!n.length){say('در حال آماده‌سازی حالت آفلاین...');setTimeout(chk,1500);return}
+function chk(){caches.keys().then(function(k){var n=k.filter(function(x){return x.indexOf('mark-v103')===0});if(!n.length){say('در حال آماده‌سازی حالت آفلاین...');setTimeout(chk,1500);return}
  caches.open(n[0]).then(function(c){return c.keys()}).then(function(ks){var ok=ks.length>=TOTAL-2;say(ok?'✓ آماده‌ی بازی بدون اینترنت':'در حال ذخیره برای حالت آفلاین ('+ks.length+' از '+TOTAL+')',ok);if(!ok)setTimeout(chk,1500)})})}
 if(location.protocol==='about:'||/claude/.test(location.hostname)){say('حالت آفلاین فقط روی آدرس اصلی سایت (GitHub) کار می‌کند')}
 else if(!('serviceWorker' in navigator)||!window.caches){say('این مرورگر حالت آفلاین را پشتیبانی نمی‌کند (حالت خصوصی Safari را ببندید)')}
