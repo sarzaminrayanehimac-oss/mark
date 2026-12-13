@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مارک — بازی</title><script>window.APP_VERSION='1.0.3'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>مارک — بازی</title><script>window.APP_VERSION='1.0.4'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 
 <style>
@@ -196,7 +196,7 @@ function fireworks(ms,big){if(RM)return;let c=document.getElementById('fx');if(!
  loop()}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),bll=v=>{const s=E.bidLabel(v);return s==='D'?s:fa(s)},pts=E.pts,nx=p=>(p+1)%4,tm=p=>p%2;
 let G=null,S=null,T=null,sel=null,dsel=[],bsel={v:null,s:null};
-const VERSION='1.0.3';
+const VERSION='1.0.4';
 const IDLE={warn:45000,max:60000};
 const AVS=['🦁','🐯','🦊','🐺','🦅','🐻','🐼','🦉','🐸','🐙','🐲','🦄'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -208,10 +208,25 @@ const nm=i=>esc(i===0?'شما':(S&&S.pl&&S.pl[i]?S.pl[i].name:NAMES[i]));
 const avOf=i=>(S&&S.pl&&S.pl[i]?S.pl[i].av:AV[i]);
 const isRem=s=>!!(NET.role==='host'&&NET.open&&NET.remote&&NET.remote[s]);
 const A$=()=>document.getElementById('app');
-function wsSend(o){if(LB.ws&&LB.ws.readyState===1)LB.ws.send(JSON.stringify(o))}
+/* transport: short HTTP requests to api.php (ordinary hosting, nothing to run); falls back to the WebSocket server (server.js) */
+let TXM='',PQ=[],PB=false,PF=0,PCUR=0,PLU='',PLR='null',PT=null,PROBE=false;
+function apiUrl(){let sv='';try{sv=localStorage.getItem('mark_server')||''}catch(e){}if(sv){sv=sv.replace(/^[a-z]+:\/\//,'').replace(/\/.*$/,'');return location.protocol+'//'+sv+'/api.php'}return'api.php'}
+function wsSend(o){if(TXM==='poll'){if(o.t==='hello')return;PQ.push(o);pollNow();return}if(LB.ws&&LB.ws.readyState===1)LB.ws.send(JSON.stringify(o))}
+async function pollOnce(){if(PB)return;PB=true;const msgs=PQ.splice(0,30);
+ try{const r=await fetch(apiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:uid,name:ME.name,av:ME.av,cur:PCUR,msgs}),cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||!j.ok)throw 0;
+  PF=0;if(!LB.ok||LB.err){LB.ok=true;LB.err='';if(LB.UI==='lobby')showOnline()}PCUR=j.cur;
+  const u=JSON.stringify(j.users);if(u!==PLU){PLU=u;onSrv({t:'users',list:j.users})}
+  const rs=JSON.stringify(j.room);if(rs!==PLR){PLR=rs;onSrv({t:'room',room:j.room})}
+  (j.msgs||[]).forEach(m=>onSrv(m))}
+ catch(e){PQ.unshift(...msgs);PF++;if(PF===3){LB.ok=false;LB.err='ارتباط با سرور قطع شد؛ دوباره تلاش می‌کنم...';if(LB.UI==='lobby')showOnline()}if(PF>40&&NET.open)serverLost()}
+ PB=false}
+function pollDelay(){return NET.open?450:((LB.UI==='lobby'||LB.ret)?1500:4000)}
+function pollLoop(){clearTimeout(PT);PT=null;pollOnce().then(()=>{if(LB.UI||NET.open||LB.ret||PQ.length)PT=setTimeout(pollLoop,pollDelay())})}
+function pollNow(){if(!PB)pollLoop()}
+async function probeTx(){if(PROBE)return;PROBE=true;try{const r=await fetch(apiUrl()+'?ping=1',{cache:'no-store'});const j=await r.json();if(j&&j.ok){TXM='poll';LB.ws={readyState:1,close(){}};PROBE=false;pollLoop();return}}catch(e){}TXM='ws';PROBE=false;wsConnect()}
 function send(o){wsSend({t:'fwd',to:NET.hostId,d:o})}
 function srvUrl(){let sv='';try{sv=localStorage.getItem('mark_server')||''}catch(e){}sv=sv.replace(/^[a-z]+:\/\//,'').replace(/\/.*$/,'');return(location.protocol==='https:'?'wss://':'ws://')+(sv||location.host)+'/ws'}
-function wsConnect(){if(LB.ws&&LB.ws.readyState<=1)return;LB.ok=false;let w;try{w=new WebSocket(srvUrl())}catch(e){LB.err='آدرس سرور درست نیست';showOnline();return}LB.ws=w;LB.err='';
+function wsConnect(){if(TXM==='poll'){if(!PB&&!PT)pollLoop();return}if(TXM===''){probeTx();return}if(LB.ws&&LB.ws.readyState<=1)return;LB.ok=false;let w;try{w=new WebSocket(srvUrl())}catch(e){LB.err='آدرس سرور درست نیست';showOnline();return}LB.ws=w;LB.err='';
  w.onopen=()=>{LB.ok=true;LB.err='';wsSend({t:'hello',id:uid,name:ME.name,av:ME.av});showOnline()};
  w.onmessage=e=>{try{onSrv(JSON.parse(e.data))}catch(x){console.error(x)}};
  w.onclose=()=>{const was=LB.ok;LB.ok=false;LB.ws=null;if(NET.open)serverLost();else if(LB.UI==='lobby'){if(!LB.err)LB.err=was?'ارتباط با سرور قطع شد؛ دوباره وصل می‌شوم...':'اتصال به سرور برقرار نشد';showOnline();setTimeout(()=>{if(LB.UI==='lobby')wsConnect()},2500)}};
@@ -378,8 +393,8 @@ function startRoom(){const r=LB.room;if(!r||r.host!==uid)return;const seats=LB.s
 function profEdit(){LB.UI='prof';A$().innerHTML=`<div class="splash2"><div class="sub">پروفایل تو</div><div>${avt(ME.av,34)}</div><input id="pn" maxlength="14" placeholder="اسم تو" value="${esc(ME.name)}"><div class="avg">${AVS.map(a=>`<button class="avb${a===ME.av?' on':''}" onclick="pickAv('${a}')">${a}</button>`).join('')}</div><button class="cta" onclick="profSave()">ذخیره</button></div>`}
 function pickAv(a){ME.av=a;document.querySelectorAll('.avb').forEach(b=>b.classList.toggle('on',b.textContent===a))}
 function profSave(){const n=document.getElementById('pn').value.trim().slice(0,14);ME.name=n||'بازیکن';saveProf();if(LB.ok)wsSend({t:'hello',id:uid,name:ME.name,av:ME.av});openLobby()}
-function srvAddr(){let v='';try{v=localStorage.getItem('mark_server')||''}catch(e){}const n=prompt('آدرس سرور بازی (مثلاً 192.168.1.5:8080). برای پیش‌فرض خالی بگذار',v);if(n!=null){try{localStorage.setItem('mark_server',n.trim())}catch(e){}try{LB.ws&&LB.ws.close()}catch(e){}LB.ws=null;LB.err='';wsConnect();showOnline()}}
-function leaveOnline(){try{localStorage.removeItem('mark_inroom')}catch(e){}wsSend({t:'leave'});setTimeout(()=>location.reload(),150)}
+function srvAddr(){let v='';try{v=localStorage.getItem('mark_server')||''}catch(e){}const n=prompt('آدرس سرور بازی (مثلاً 192.168.1.5:8080). برای پیش‌فرض خالی بگذار',v);if(n!=null){try{localStorage.setItem('mark_server',n.trim())}catch(e){}try{LB.ws&&LB.ws.close()}catch(e){}LB.ws=null;TXM='';PLU='';PLR='null';PCUR=0;LB.err='';wsConnect();showOnline()}}
+function leaveOnline(){try{localStorage.removeItem('mark_inroom')}catch(e){}wsSend({t:'leave'});setTimeout(()=>location.reload(),TXM==='poll'?800:150)}
 function editNames(){let nm0=['ما','حریف'];try{const t=JSON.parse(localStorage.getItem('mark_tnames'));if(t&&t.length==2)nm0=t}catch(e){}const a=prompt('اسم تیم شما و یارتان',nm0[0]);if(a==null)return;const b=prompt('اسم تیم حریف',nm0[1]);if(b==null)return;try{localStorage.setItem('mark_tnames',JSON.stringify([(a.trim()||'ما').slice(0,12),(b.trim()||'حریف').slice(0,12)]))}catch(e){}}
 
 function menu(){clearTimeout(T);let sv=null;try{sv=JSON.parse(localStorage.getItem('mark_save3'))}catch(e){}const can=sv&&sv.G&&sv.S&&!sv.S.over;

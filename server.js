@@ -1,4 +1,4 @@
-/* MARK online server (version 1.0.3) - no dependencies. Run:  node server.js [port]
+/* MARK online server (version 1.0.4) - no dependencies. Run:  node server.js [port]
    It serves the game files from this folder AND the online lobby (WebSocket at /ws).
    Everyone opens  http://<this-computer-ip>:<port>/game.html  (same Wi-Fi, or a public address / port-forward for the Internet). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
@@ -101,6 +101,6 @@ function onMsg(c, m) {
 }
 setInterval(() => clients.forEach(c => frame(c, Buffer.alloc(0), 9)), 25000);
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('MARK online server ' + 'v1.0.3 - port ' + PORT + '\nOpen on this computer:  http://localhost:' + PORT + '/game.html');
+  console.log('MARK online server ' + 'v1.0.4 - port ' + PORT + '\nOpen on this computer:  http://localhost:' + PORT + '/game.html');
   for (const l of Object.values(os.networkInterfaces())) for (const a of l) if (a.family === 'IPv4' && !a.internal) console.log('Friends on the same Wi-Fi:  http://' + a.address + ':' + PORT + '/game.html');
 });

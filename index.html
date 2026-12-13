@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مارک</title><script>window.APP_VERSION='1.0.3'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>مارک</title><script>window.APP_VERSION='1.0.4'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مارک">
 <style>
 @font-face{font-family:"Vazirmatn";src:url("Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -38,7 +38,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #dcbd78;outline-offset:3p
 <a class="btn s" href="counter.html">امتیازشمار</a>
 <button id="inst" hidden>نصب برنامه روی گوشی</button>
 <div id="upd" class="upd"></div><div id="off"></div>
-<small>ساخته شده توسط محمد · نسخه ۱.۰.۳<br>ورق‌ها: Vector Playing Cards (Public Domain)</small>
+<small>ساخته شده توسط محمد · نسخه ۱.۰.۴<br>ورق‌ها: Vector Playing Cards (Public Domain)</small>
 </main>
 <script>
 try{updBind(document.getElementById('upd'))}catch(e){}
@@ -46,7 +46,7 @@ var TOTAL=65,el=document.getElementById('off'),dp=null,st=matchMedia('(display-m
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
 document.getElementById('inst').onclick=function(){if(dp){dp.prompt();dp=null;this.hidden=true}};
 function say(t,ok){el.textContent=t;el.style.color=ok?'#7be39a':'#b6aebf'}
-function chk(){caches.keys().then(function(k){var n=k.filter(function(x){return x.indexOf('mark-v103')===0});if(!n.length){say('در حال آماده‌سازی حالت آفلاین...');setTimeout(chk,1500);return}
+function chk(){caches.keys().then(function(k){var n=k.filter(function(x){return x.indexOf('mark-v104')===0});if(!n.length){say('در حال آماده‌سازی حالت آفلاین...');setTimeout(chk,1500);return}
  caches.open(n[0]).then(function(c){return c.keys()}).then(function(ks){var ok=ks.length>=TOTAL-2;say(ok?'✓ آماده‌ی بازی بدون اینترنت':'در حال ذخیره برای حالت آفلاین ('+ks.length+' از '+TOTAL+')',ok);if(!ok)setTimeout(chk,1500)})})}
 if(location.protocol==='about:'||/claude/.test(location.hostname)){say('حالت آفلاین فقط روی آدرس اصلی سایت (GitHub) کار می‌کند')}
 else if(!('serviceWorker' in navigator)||!window.caches){say('این مرورگر حالت آفلاین را پشتیبانی نمی‌کند (حالت خصوصی Safari را ببندید)')}
