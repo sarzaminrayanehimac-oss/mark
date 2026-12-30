@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مارک — بازی</title><script>window.APP_VERSION='1.0.4'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>مارک — بازی</title><script>window.APP_VERSION='1.0.5'</script><script src="upd.js"></script><meta name="theme-color" content="#0d0a12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 
 <style>
@@ -163,6 +163,21 @@ button,select{font-family:inherit}
 .upd{font-size:12px;color:#b6aebf;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:30px;margin-top:6px}
 .ubar{width:190px;height:5px;background:#ffffff22;border-radius:3px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#9a783a,#ffe9a8);transition:width .3s}
 .upd.ok,.upd.ready{color:#7be39a}.upd.new{color:#ffe9a8}.upd button{margin-top:2px;padding:6px 16px;border-radius:999px;border:1.5px solid #ffe9a8;background:rgba(255,233,168,.15);color:#ffe9a8;font:700 12px Vazirmatn,sans-serif}
+
+.chb{position:absolute;top:calc(4% + 60px);left:3%;z-index:7;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:13px;background:rgba(18,13,24,.92);border:2px solid var(--gold);color:#efe9da;margin:0}
+.chb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.chp{position:absolute;top:calc(4% + 112px);left:8px;z-index:9;width:min(250px,70vw);display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#17101f;border:2px solid var(--gold);border-radius:14px;padding:8px;box-shadow:0 12px 30px #000}
+.chp button{margin:0;padding:10px 4px;font:600 13px Vazirmatn,sans-serif;border-radius:10px;border:1px solid rgba(220,189,120,.4);background:rgba(255,255,255,.06);color:#efe9da}
+.say{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:14px;background:#fffdf5;color:#2a1d07;font:700 13px Vazirmatn,sans-serif;box-shadow:0 4px 12px #0009;z-index:6;animation:bub .3s ease-out}
+.say::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fffdf5}
+.pt.p2 .say{bottom:auto;top:calc(100% + 8px)}.pt.p2 .say::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fffdf5}
+.strk{position:absolute;top:-8px;right:-4px;background:#ff5a5a;color:#fff;font:800 11px Vazirmatn,sans-serif;padding:1px 6px;border-radius:9px}
+.tmb{position:absolute;left:10px;right:10px;bottom:-5px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff6b6b,#ffe9a8);transform-origin:left;animation-name:tmshrink;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes tmshrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.pl.autoc .card{animation:autop .6s ease-out;box-shadow:0 0 .12em .05em #ffb347,0 0 .4em .12em #ffb347!important}
+.pl.autoc::after{content:'کامپیوتر';position:absolute;left:50%;top:-1.4em;transform:translateX(-50%);padding:1px 10px;border-radius:9px;background:#ffb347;color:#2a1d07;font:800 12px Vazirmatn,sans-serif;white-space:nowrap;z-index:2}
+@keyframes autop{0%{transform:translateY(-60px) rotate(12deg) scale(1.4);opacity:0}60%{transform:rotate(-4deg) scale(.95)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.say,.tmb,.pl.autoc .card{animation:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="S0" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1C16 7 22 10 22 15A5 5 0 0 1 13 17.5C13.5 20 14.5 21.5 16 23H8C9.5 21.5 10.5 20 11 17.5A5 5 0 0 1 2 15C2 10 8 7 12 1Z"/></symbol>
 <symbol id="S1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22C5 16 1.5 12 1.5 8A5.3 5.3 0 0 1 12 5.5A5.3 5.3 0 0 1 22.5 8C22.5 12 19 16 12 22Z"/></symbol>
@@ -196,8 +211,9 @@ function fireworks(ms,big){if(RM)return;let c=document.getElementById('fx');if(!
  loop()}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),bll=v=>{const s=E.bidLabel(v);return s==='D'?s:fa(s)},pts=E.pts,nx=p=>(p+1)%4,tm=p=>p%2;
 let G=null,S=null,T=null,sel=null,dsel=[],bsel={v:null,s:null};
-const VERSION='1.0.4';
-const IDLE={warn:45000,max:60000};
+const VERSION='1.0.5';
+const IDLE={warn:10000,max:15000}; /* online games: every turn lasts 15 s, then the computer plays for the absent player */
+const CHATS=['سلام','آفرین!','دستت درد نکنه','حکم بزن','ببرش','دستت خوبه؟','عجله کن','شانس آوردی','نترس، می‌بریم','ببخشید، اشتباه شد','خسته نباشی','بازی قشنگی بود'];
 const AVS=['🦁','🐯','🦊','🐺','🦅','🐻','🐼','🦉','🐸','🐙','🐲','🦄'];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false},LB={ws:null,ok:false,users:[],room:null,inv:null,wait:'',msg:'',err:'',UI:'',seats:[null,null,null,null],sk:''},PL=null;
@@ -243,24 +259,41 @@ function onSrv(m){
  else if(m.t==='msg')onNet(m.d,m.from)}
 function beginGuest(room){LB.ret=false;try{localStorage.setItem('mark_inroom','1')}catch(e){}NET={role:'guest',remote:null,hostId:room.host,open:true,sent:{},res:false};LB.UI='game';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">مارک</div><div class="sub">بازی در حال شروع است...</div></div>'}
 function serverLost(){try{localStorage.removeItem('mark_inroom')}catch(e){}if(NET.role==='guest'){NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false};LB.UI='';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">پایان</div><div class="sub">ارتباط با بازی قطع شد<br>(میزبان خارج شد یا اینترنت قطع شد)</div><button class="cta" onclick="location.reload()">بازگشت به منو</button></div>'}else if(NET.role==='host'){NET.remote=null;NET.open=false;if(S){S.msg='ارتباط آنلاین قطع شد؛ کامپیوتر جای دوستان نشست';step()}}}
-function hostAlone(){NET.remote=null;NET.open=false;NET.role='';clearTimeout(NET.w1);clearTimeout(NET.w2);PL=PL?[PL[0],null,null,null]:null;if(S){S.pl=PL;S.away='';S.warn=null;S.msg='دوستان خارج شدند؛ بازی با کامپیوتر ادامه دارد';step()}}
+function hostAlone(){NET.remote=null;NET.open=false;NET.role='';clearTimeout(NET.w1);clearTimeout(NET.w2);PL=PL?[PL[0],null,null,null]:null;if(S){S.pl=PL;S.away='';S.warn=null;S.tm=null;S.msg='دوستان خارج شدند؛ بازی با کامپیوتر ادامه دارد';step()}}
 function hostMembers(room){if(!NET.remote)return;NET.sent={};let ch=false;const aw=[];for(const k of Object.keys(NET.remote)){const mm=room.members.find(x=>x.id===NET.remote[k]);if(mm&&mm.away)aw.push(mm.name)}if(S){S.away=aw.length?esc(aw.join('، '))+' قطع شد؛ تا یک دقیقه منتظر برگشتنش می‌مانیم':''}for(const k of Object.keys(NET.remote))if(!room.members.some(m=>m.id===NET.remote[k])){delete NET.remote[k];if(PL)PL[k]=null;ch=true}if(ch&&S){S.pl=PL;S.msg='یکی از بازیکن‌ها خارج شد؛ کامپیوتر جایش را گرفت';step()}else render()}
-function idleArm(){clearTimeout(NET.w1);clearTimeout(NET.w2);if(S)S.warn=null;if(NET.role!=='host'||!NET.open||!G||!S||S.res||S.hold||!['bid','discard','play'].includes(G.phase))return;const k=G.phase==='discard'?G.decl:G.turn;if(!isRem(k))return;
- NET.w1=setTimeout(()=>{if(S&&G){S.warn={k,sec:Math.max(1,Math.round((IDLE.max-IDLE.warn)/1000))};render()}},IDLE.warn);NET.w2=setTimeout(()=>{if(S&&G&&isRem(G.phase==='discard'?G.decl:G.turn)){S.warn=null;aiMove()}},IDLE.max)}
+function idleArm(){clearTimeout(NET.w1);clearTimeout(NET.w2);if(S){S.warn=null;S.tm=null}
+ if(NET.role!=='host'||!NET.open||!NET.remote||!Object.keys(NET.remote).length||!G||!S||S.res||S.hold||!['bid','discard','play'].includes(G.phase))return;
+ const k=G.phase==='discard'?G.decl:G.turn;if(k!==0&&!isRem(k))return;
+ S.tm={k,end:Date.now()+IDLE.max};
+ NET.w1=setTimeout(()=>{if(S&&G&&S.tm&&S.tm.k===k){S.warn={k,sec:Math.max(1,Math.round((IDLE.max-IDLE.warn)/1000))};render()}},IDLE.warn);
+ NET.w2=setTimeout(()=>autoPlay(k),IDLE.max)}
+function autoPlay(k){if(!S||!G||NET.role!=='host'||!NET.open)return;const cur=G.phase==='discard'?G.decl:G.turn;if(cur!==k||S.res||S.hold)return;
+ NET.strikes=NET.strikes||{};NET.strikes[k]=(NET.strikes[k]||0)+1;S.st=[0,1,2,3].map(i=>NET.strikes[i]||0);S.warn=null;S.tm=null;S.auto={seat:k,n:NET.strikes[k],t:Date.now()};S.msg='';SND.fx('bad');
+ const name=PL&&PL[k]?PL[k].name:'';aiMove();setTimeout(()=>{if(S)render()},2600);if(k!==0&&NET.strikes[k]>=3)kick(k,name)}
+function kick(k,name){const id=NET.remote&&NET.remote[k];if(!id)return;wsSend({t:'fwd',to:id,d:{t:'kicked'}});delete NET.remote[k];if(PL)PL[k]=null;NET.sent={};if(S){S.pl=PL;S.msg=esc(name||'بازیکن')+' به‌خاطر ۳ بار بازی نکردن از بازی حذف شد؛ کامپیوتر جایش نشست'}step()}
+function kickedMe(){try{localStorage.removeItem('mark_inroom')}catch(e){}wsSend({t:'leave'});NET={role:'',remote:null,hostId:'',open:false,sent:{},res:false};LB.UI='';G=null;S=null;A$().innerHTML='<div class="splash2"><div class="logo" style="font-size:44px">حذف شدی</div><div class="sub">چون ۳ بار نوبتت را بازی نکردی،<br>کامپیوتر جایت نشست و از بازی خارج شدی</div><button class="cta" onclick="location.reload()">بازگشت به منو</button></div>'}
+function addChat(seat,i){if(!S||!(i>=0&&i<CHATS.length))return;NET.cl=NET.cl||{};if(Date.now()-(NET.cl[seat]||0)<2500)return;NET.cl[seat]=Date.now();NET.cid=(NET.cid||0)+1;const id=NET.cid;S.chat=(S.chat||[]).filter(c=>c.s!==seat);S.chat.push({id,s:seat,i});SND.fx('tick');setTimeout(()=>{if(S){S.chat=(S.chat||[]).filter(c=>c.id!==id);render()}},15000);render()}
+function sendChat(i){S.chatOpen=0;if(NET.role==='guest'){send({t:'chat',i});render()}else addChat(0,i)}
+const warnSec=()=>NET.role==='guest'?S.warn:(S.warn&&S.warn.k===0?S.warn.sec:0);
+const tmo=()=>NET.role==='guest'?S.tm:(S.tm?{s:S.tm.k,rem:Math.max(0,S.tm.end-Date.now())}:null);
+const autoNow=()=>NET.role==='guest'?S.auto:((S.auto&&Date.now()-S.auto.t<2500)?{s:S.auto.seat,n:S.auto.n}:null);
 function viewFor(k){const r=s=>(s==null||s<0)?s:(s-k+4)%4,sw=k%2,T2=a=>sw?[a[1],a[0]]:[a[0],a[1]],playing=G.phase==='play'||G.phase==='done';
  const g={phase:G.phase,turn:r(G.turn),decl:r(G.decl),trump:G.trump,bid:G.bid?{val:G.bid.val,suit:G.bid.suit,seat:r(G.bid.seat)}:null,hands:[0,1,2,3].map(v=>{const h=G.hands[(v+k)%4];return v===0?h:h.length}),
   trick:G.trick.map(x=>({seat:r(x.seat),c:x.c})),tricks:G.tricks,won:T2(G.won),act:[0,1].map(vt=>r(G.act[(vt+sw)%2])),canPass:G.canPass,deleg:G.deleg,dp:playing?G.disc.reduce((a,c)=>a+pts(c),0)+5:0,disc:(G.decl>=0&&G.decl%2===k%2)?G.disc:[]};
- const s={names:T2(S.names),tot:T2(S.tot),tc:T2(S.tc),dealer:r(S.dealer),calls:[0,1,2,3].map(v=>S.calls[(v+k)%4]||''),fx:S.fx==null?null:r(S.fx),cut:S.cut==null?null:r(S.cut),lc:S.lc==null?-1:r(S.lc),pop:T2(S.pop||[0,0]),col:S.col,deal:S.deal,msg:S.msg,res:S.res,over:S.over,wn:S.wn==null?null:(sw?1-S.wn:S.wn),warn:(S.warn&&S.warn.k===k)?S.warn.sec:0,pl:[0,1,2,3].map(v=>PL?PL[(v+k)%4]:null),hold:S.hold?{winner:r(S.hold.winner),trick:S.hold.trick.map(x=>({seat:r(x.seat),c:x.c}))}:null};
+ const s={names:T2(S.names),tot:T2(S.tot),tc:T2(S.tc),dealer:r(S.dealer),calls:[0,1,2,3].map(v=>S.calls[(v+k)%4]||''),fx:S.fx==null?null:r(S.fx),cut:S.cut==null?null:r(S.cut),lc:S.lc==null?-1:r(S.lc),pop:T2(S.pop||[0,0]),col:S.col,deal:S.deal,msg:S.msg,res:S.res,over:S.over,wn:S.wn==null?null:(sw?1-S.wn:S.wn),warn:(S.warn&&S.warn.k===k)?S.warn.sec:0,chat:(S.chat||[]).map(c=>({id:c.id,s:r(c.s),i:c.i})),st:[0,1,2,3].map(v=>(NET.strikes||{})[(v+k)%4]||0),tm:S.tm?{s:r(S.tm.k),rem:Math.max(0,S.tm.end-Date.now())}:null,auto:(S.auto&&Date.now()-S.auto.t<2500)?{s:r(S.auto.seat),n:S.auto.n}:null,pl:[0,1,2,3].map(v=>PL?PL[(v+k)%4]:null),hold:S.hold?{winner:r(S.hold.winner),trick:S.hold.trick.map(x=>({seat:r(x.seat),c:x.c}))}:null};
  return{G:g,S:s}}
 function pushView(){if(NET.role!=='host'||!NET.open||!NET.remote||!G||!S)return;for(const k in NET.remote){const o=viewFor(+k),v=JSON.stringify(o);if(NET.sent[k]===v)continue;NET.sent[k]=v;wsSend({t:'fwd',to:NET.remote[k],d:{t:'view',v:o}})}}
-function guestFx(prev){if(S.warn&&!NET.warned){NET.warned=true;if(navigator.vibrate)navigator.vibrate([300,100,300]);SND.fx('bad')}if(!S.warn)NET.warned=false;if(!prev)return;if(G.trick.length>prev.trick.length)SND.fx(S.cut!=null?'cut':'card');if(S.res&&!NET.res){SND.fx(S.wn===0?'win':'lose');if(S.wn===0||S.over)setTimeout(()=>fireworks(S.over?5200:2300,S.over),350)}NET.res=!!S.res;if(G.phase==='bid'&&prev.phase!=='bid')SND.fx('deal')}
+function guestFx(prev){const mx=Math.max(0,...(S.chat||[]).map(c=>c.id));if(mx>(NET.lastChat||0)){if(NET.lastChat!=null)SND.fx('tick');NET.lastChat=mx}
+ if(S.warn&&!NET.warned){NET.warned=true;if(navigator.vibrate)navigator.vibrate([300,100,300]);SND.fx('bad')}if(!S.warn)NET.warned=false;if(!prev)return;if(G.trick.length>prev.trick.length)SND.fx(S.cut!=null?'cut':'card');if(S.res&&!NET.res){SND.fx(S.wn===0?'win':'lose');if(S.wn===0||S.over)setTimeout(()=>fireworks(S.over?5200:2300,S.over),350)}NET.res=!!S.res;if(G.phase==='bid'&&prev.phase!=='bid')SND.fx('deal')}
 function onNet(m,from){
- if(NET.role==='guest'&&m.t==='view'&&from===NET.hostId){const g=m.v.G,prev=G,menu=S&&S.menu;G=Object.assign({},g,{hands:g.hands.map((h,i)=>i===0?h:Array.from({length:h},()=>({s:0,r:2})))});S=m.v.S;S.menu=menu;S.ask=0;LB.UI='game';
+ if(NET.role==='guest'&&m.t==='kicked'&&from===NET.hostId){kickedMe();return}
+ if(NET.role==='guest'&&m.t==='view'&&from===NET.hostId){const g=m.v.G,prev=G,menu=S&&S.menu,co=S&&S.chatOpen;G=Object.assign({},g,{hands:g.hands.map((h,i)=>i===0?h:Array.from({length:h},()=>({s:0,r:2})))});S=m.v.S;S.menu=menu;S.chatOpen=co;S.ask=0;LB.UI='game';
   if(!prev||prev.hands[0].length!==G.hands[0].length||prev.phase!==G.phase){sel=null;dsel=[];bsel={v:null,s:null}}guestFx(prev);render();return}
  if(NET.role!=='host'||!G||!S||!NET.remote)return;const kk=Object.keys(NET.remote).find(x=>NET.remote[x]===from);if(kk==null)return;const k=+kk,key=c=>c.s+','+c.r;
  if(m.t==='bid'&&G.phase==='bid'&&G.turn===k&&m.a&&E.bidActions(G).some(x=>x.t===m.a.t&&(m.a.t!=='raise'||(x.val===m.a.val&&x.suit===m.a.suit))))bid(k,m.a);
  else if(m.t==='play'&&G.phase==='play'&&G.turn===k&&!S.hold&&!S.res&&m.c&&E.legal(G,k).some(x=>x.s===m.c.s&&x.r===m.c.r))play(k,m.c);
  else if(m.t==='disc'&&G.phase==='discard'&&G.decl===k&&Array.isArray(m.cards)&&new Set(m.cards.map(key)).size===4&&m.cards.every(c=>G.hands[k].some(x=>key(x)===key(c)))){E.discard(G,m.cards.map(c=>G.hands[k].find(x=>key(x)===key(c))));step()}
+ else if(m.t==='chat')addChat(k,m.i);
  else if(m.t==='next'&&S.res&&!S.over)nextDeal()}
 
 const SND=(()=>{const R=22050,o={on:true,mon:false};let ctx=null,bufs={},mbuf=null,msrc=null,mg=null,fg=null;try{o.on=localStorage.getItem('mark_sfx')!=='0'}catch(e){}
@@ -336,7 +369,8 @@ function hud(){const dt=G.decl<0?null:tm(G.decl),pl=G.phase==='play'||G.phase===
  const mid=dt!=null?'حاکم: '+nm(G.decl)+' · '+bt(G.bid.val,G.bid.suit):(G.bid?'بالاترین: '+bt(G.bid.val,G.bid.suit):'مزایده');
  return `<div class="top"><div class="r1"><span onclick="editName(0)">${S.names[0]} <b class="big${S.pop&&S.pop[0]?' pop':''}">${un(S.tot[0])}</b></span><span class="tg">هدف ۶ و ۱۱۰</span><span onclick="editName(1)">${S.names[1]} <b class="big${S.pop&&S.pop[1]?' pop':''}">${un(S.tot[1])}</b></span></div><div class="r2"><span>${mid}</span>${pl?`<span>دست ${fa(G.tricks)}/۱۲</span><span class="lp">${fa(live[0])}–${fa(live[1])}</span>`:''}</div></div>`}
 function bk(n,cls){let s=`<div class="fan ${cls}">`;for(let i=0;i<n;i++)s+=`<i class="bk" style="--a:${(i-(n-1)/2)*Math.min(5,55/n)}deg"></i>`;return s+'</div>'}
-function plate(i){const on=G.turn===i&&!S.res&&G.phase!=='done';return `<div class="pt p${i} ${on?'act':''}"><span class="av">${avOf(i)}</span><span><b>${nm(i)}${G.decl===i?' · حاکم':''}</b><small>${i===S.dealer?'ته‌ورق ':''}${i===nx(S.dealer)?'سربرگ':''}</small></span>${i&&S.calls[i]&&(G.phase==='bid'||G.phase==='discard')?`<span class="call${S.lc===i?' pop':''}">${S.calls[i]}</span>`:''}</div>`}
+function plate(i){const on=G.turn===i&&!S.res&&G.phase!=='done',t=tmo(),say=(S.chat||[]).filter(c=>c.s===i).slice(-1)[0],sk=(S.st&&S.st[i])||0;
+ return `<div class="pt p${i} ${on?'act':''}"><span class="av">${avOf(i)}</span><span><b>${nm(i)}${G.decl===i?' · حاکم':''}</b><small>${i===S.dealer?'ته‌ورق ':''}${i===nx(S.dealer)?'سربرگ':''}</small></span>${sk?`<span class="strk">${fa(sk)}/۳</span>`:''}${i&&S.calls[i]&&(G.phase==='bid'||G.phase==='discard')?`<span class="call${S.lc===i?' pop':''}">${S.calls[i]}</span>`:''}${say?`<span class="say">${CHATS[say.i]}</span>`:''}${t&&t.s===i?`<i class="tmb" style="animation-duration:${IDLE.max}ms;animation-delay:-${Math.max(0,IDLE.max-t.rem)}ms"></i>`:''}</div>`}
 function pile(n,lbl,pos){if(!n)return '';const k=Math.min(n,7);return `<div class="pile" style="${pos}"><div class="st" style="width:${(k-1)*5+20}px">${Array.from({length:k},(_,i)=>`<i class="mb" style="left:${i*5}px"></i>`).join('')}</div><span>${lbl}<br><b>${fa(n)}</b></span></div>`}
 function piles(){if(G.phase==='bid'||G.phase==='discard')return '';return pile(S.tc[0],'دست‌های ما','left:calc(50% + 62px);bottom:5px')+pile(S.tc[1],'دست‌های حریف','right:10px;top:54px')}
 function modal(){
@@ -350,15 +384,16 @@ function modal(){
  if(G.phase==='discard'&&G.decl===0)return `<div class="modal low"><div class="sm">حاکم شدید! ۴ کارت برای کنار گذاشتن انتخاب کنید (${fa(dsel.length)}/۴)</div><button id="dgo" ${dsel.length===4?'':'disabled'} onclick="doDisc()">تأیید</button></div>`;
  return ''}
 function wmText(mine){
+ const au=autoNow();if(au)return 'کامپیوتر به جای '+nm(au.s)+' بازی کرد<small>'+fa(au.n)+' از ۳ — با سه بار، از بازی حذف می‌شود</small>';
  if(S.away&&NET.role==='host')return S.away;
- if(S.warn)return 'نوبت توست!<small>اگر تا '+fa(S.warn)+' ثانیه دیگر بازی نکنی، کامپیوتر به جای تو بازی می‌کند</small>';
+ const w=warnSec();if(w)return 'نوبت توست!<small>اگر تا '+fa(w)+' ثانیه دیگر بازی نکنی، کامپیوتر به جای تو بازی می‌کند</small>';
  if(G.phase==='bid'){const sil=G.act[0]!==0&&!(G.deleg&&G.turn===0);return 'نوبت مزایده: '+(G.turn===0?'شما':nm(G.turn))+(G.deleg&&G.turn!==0?' (یارش پاس داد)':'')+(sil&&G.turn!==0?'<small>شما فقط وقتی یارتان پاس بدهد حرف می‌زنید</small>':'')}
  return mine?(sel!=null?'دوباره لمس کنید تا بازی شود':'نوبت شماست!'):'MARK · مارک'}
 function set(id,h){const e=document.getElementById(id);if(e._h!==h){e._h=h;e.innerHTML=h}}
 function render(){const a=document.getElementById('app');if(!G||!S)return;
  if(!document.getElementById('hud')){a.innerHTML='<div id="hud" style="display:contents"></div><div class="stage" id="stg"></div><div id="hand"></div>';document.getElementById('hand').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)tapCard(+c.dataset.i)})}
  const hs=sortH(G.hands[0]),n=hs.length,W=Math.min(innerWidth,520)-10,cs=Math.max(54,Math.min(86,W*.165)),dd=n>1?Math.min(cs*.6,(W-cs)/(n-1)):0,st=dd/(8*cs)*57.3,mine=G.turn===0&&G.phase==='play'&&!S.hold,tr=S.hold?S.hold.trick:G.trick;
- const stage=`<button class="mn" onclick="S.menu=!S.menu;render()" aria-label="منو"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>${S.menu?`<div class="mpb" onclick="S.menu=0;render()"></div><div class="mp"><a href="index.html">‹ بازگشت به منوی اصلی</a>${NET.role==='guest'?'':'<button onclick="S.menu=0;S.ask=1;render()">شروع بازی از اول</button>'}${NET.role?'<button onclick="leaveOnline()">خروج از بازی آنلاین</button>':''}<div class="sep"></div><div class="swr"><span>رنگ میز</span>${TBLS.map((t,i)=>`<i class="${i===TB?'on':''}" style="background:${t[1]}" onclick="setTbl(${i})" title="${t[0]}"></i>`).join('')}</div><div class="sep"></div><button onclick="S.menu=0;toggleMusic()">موزیک: ${SND.mon?'روشن':'خاموش'}</button><button onclick="S.menu=0;toggleSfx()">افکت صدا: ${SND.on?'روشن':'خاموش'}</button><div class="ver">نسخه ${VERSION}${NET.open?' · آنلاین':''}</div></div>`:''}<div class="tbl"><div class="wm">${S.msg||wmText(mine)}</div>${tr.map(x=>`<div class="pl p${x.seat}${S.fx===x.seat&&S.cut!==x.seat?' new':''}${S.cut===x.seat?' cutc':''}${S.col&&S.hold?' col d'+S.hold.winner:''}">${ch(x.c)}</div>`).join('')}</div>${bk(G.hands[2].length,'t')}${bk(G.hands[3].length,'l')}${bk(G.hands[1].length,'r')}${[0,1,2,3].map(plate).join('')}${G.trump>=0?`<div class="tb">${SI(G.trump)}<span class="tbt">حکم<small>${E.NAMES[G.trump]}</small></span></div>`:''}${piles()}${modal()}`;
+ const stage=`<button class="mn" onclick="S.menu=!S.menu;S.chatOpen=0;render()" aria-label="منو"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>${NET.open?`<button class="chb" onclick="S.chatOpen=!S.chatOpen;S.menu=0;render()" aria-label="پیام"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>`:''}${S.chatOpen&&NET.open?`<div class="mpb" onclick="S.chatOpen=0;render()"></div><div class="chp">${CHATS.map((t,i)=>`<button onclick="sendChat(${i})">${t}</button>`).join('')}</div>`:''}${S.menu?`<div class="mpb" onclick="S.menu=0;render()"></div><div class="mp"><a href="index.html">‹ بازگشت به منوی اصلی</a>${NET.role==='guest'?'':'<button onclick="S.menu=0;S.ask=1;render()">شروع بازی از اول</button>'}${NET.role?'<button onclick="leaveOnline()">خروج از بازی آنلاین</button>':''}<div class="sep"></div><div class="swr"><span>رنگ میز</span>${TBLS.map((t,i)=>`<i class="${i===TB?'on':''}" style="background:${t[1]}" onclick="setTbl(${i})" title="${t[0]}"></i>`).join('')}</div><div class="sep"></div><button onclick="S.menu=0;toggleMusic()">موزیک: ${SND.mon?'روشن':'خاموش'}</button><button onclick="S.menu=0;toggleSfx()">افکت صدا: ${SND.on?'روشن':'خاموش'}</button><div class="ver">نسخه ${VERSION}${NET.open?' · آنلاین':''}</div></div>`:''}<div class="tbl"><div class="wm">${S.msg||wmText(mine)}</div>${tr.map(x=>`<div class="pl p${x.seat}${S.fx===x.seat&&S.cut!==x.seat?' new':''}${S.cut===x.seat?' cutc':''}${(autoNow()&&autoNow().s===x.seat&&S.fx===x.seat)?' autoc':''}${S.col&&S.hold?' col d'+S.hold.winner:''}">${ch(x.c)}</div>`).join('')}</div>${bk(G.hands[2].length,'t')}${bk(G.hands[3].length,'l')}${bk(G.hands[1].length,'r')}${[0,1,2,3].map(plate).join('')}${G.trump>=0?`<div class="tb">${SI(G.trump)}<span class="tbt">حکم<small>${E.NAMES[G.trump]}</small></span></div>`:''}${piles()}${modal()}`;
  const hand=hs.map((c,i)=>{let cl='';const lg=G.phase==='play'&&G.turn===0&&!S.hold;if(lg&&!E.legal(G,0).some(x=>x.s===c.s&&x.r===c.r))cl='dim';if(G.phase==='play'&&sel===i)cl+=' sel';if(G.phase==='discard'&&dsel.includes(i))cl+=' sel';if(S.bad===i)cl+=' bad';const dl=S.deal&&Date.now()-S.deal<1300;return ch(c,i,cl+(dl?' dl':'')).replace('class="card','style="--a:'+((i-(n-1)/2)*st)+'deg'+(dl?';animation-delay:'+(i*45)+'ms':'')+'" class="card')}).join('');
  set('hud',hud());set('stg',stage);document.getElementById('hand').style.setProperty('--cs',cs+'px');set('hand',hand);pushView()}
 function tapCard(i){const c=sortH(G.hands[0])[i];
@@ -386,10 +421,10 @@ function inviteTo(id,name){LB.msg='';LB.wait=name;wsSend({t:'invite',to:id});sho
 function answerInv(ok){if(!LB.inv)return;wsSend({t:'reply',to:LB.inv.id,ok:!!ok});LB.inv=null;showOnline()}
 function startRoom(){const r=LB.room;if(!r||r.host!==uid)return;const seats=LB.seats,ids=seats.slice(1).filter(Boolean),others=r.members.filter(m=>m.id!==uid);
  if(new Set(ids).size!==ids.length||others.some(m=>!ids.includes(m.id))){LB.msg='هر بازیکن باید دقیقاً یک صندلی داشته باشد';showOnline();return}
- NET={role:'host',remote:{},hostId:uid,open:true,sent:{},res:false};PL=[{name:ME.name,av:ME.av},null,null,null];
+ NET={role:'host',remote:{},hostId:uid,open:true,sent:{},res:false,strikes:{},cl:{},cid:0};PL=[{name:ME.name,av:ME.av},null,null,null];
  for(let k=1;k<4;k++)if(seats[k]){const m=r.members.find(x=>x.id===seats[k]);if(m){NET.remote[k]=m.id;PL[k]={name:m.name,av:m.av}}}
  wsSend({t:'start'});LB.UI='game';let n0=['ما','حریف'];try{const t=JSON.parse(localStorage.getItem('mark_tnames'));if(t&&t.length==2)n0=t}catch(e){}
- S=fresh();S.names=n0;S.pl=PL;newDeal()}
+ S=fresh();S.names=n0;S.pl=PL;S.chat=[];S.st=[0,0,0,0];newDeal()}
 function profEdit(){LB.UI='prof';A$().innerHTML=`<div class="splash2"><div class="sub">پروفایل تو</div><div>${avt(ME.av,34)}</div><input id="pn" maxlength="14" placeholder="اسم تو" value="${esc(ME.name)}"><div class="avg">${AVS.map(a=>`<button class="avb${a===ME.av?' on':''}" onclick="pickAv('${a}')">${a}</button>`).join('')}</div><button class="cta" onclick="profSave()">ذخیره</button></div>`}
 function pickAv(a){ME.av=a;document.querySelectorAll('.avb').forEach(b=>b.classList.toggle('on',b.textContent===a))}
 function profSave(){const n=document.getElementById('pn').value.trim().slice(0,14);ME.name=n||'بازیکن';saveProf();if(LB.ok)wsSend({t:'hello',id:uid,name:ME.name,av:ME.av});openLobby()}
